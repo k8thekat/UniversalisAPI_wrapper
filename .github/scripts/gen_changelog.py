@@ -32,13 +32,27 @@ if cl_file.exists() is False:
 
 
 # Grab Version from `CHANGELOG.md`
+# Searches for the first `# Version - X.Y.Z - [hash](url)` line
+# instead of assuming it's always on line 0.
 with cl_file.open(encoding="utf-8") as changelog:
     changelog_data = changelog.read()
     split_data = changelog_data.split("\n")
-    ver_data = split_data[0]  # Version - *.*.*** (commit hash)
-    ver_data = ver_data.split(" ")
-    last_commit: str = ver_data[-1][1:8]
-    cl_ver: str = ver_data[-3]
+
+    ver_line: str | None = None
+    for line in split_data:
+        # Older changelogs wrote `## Version -`, newer ones `# Version -`.
+        if line.lstrip("#").startswith(" Version -"):
+            ver_line = line
+            break
+
+    if ver_line is not None:
+        ver_parts = ver_line.split(" ")
+        last_commit: str = ver_parts[-1][1:8]
+        cl_ver: str = ver_parts[-3]
+    else:
+        # No version header found, treat it as an initial commit.
+        last_commit = ""
+        cl_ver = "0.0.0"
 
 # If the version is `0.0.0` we are initializing the repo.
 if cl_ver == "0.0.0":
@@ -52,11 +66,12 @@ if _flag is False and (not version or cl_ver == version):
 
 def gitHub_commit() -> None:
     # Verify that the current branch is `project_branch`.
-    output: bytes = subprocess.check_output(["git", "branch"])
-    branch: str = output.decode("utf-8").strip("*").strip().split("\n")[0]
+    # `git branch` lists alphabetically, so its first line is not always the current branch.
+    output: bytes = subprocess.check_output(["git", "branch", "--show-current"])
+    branch: str = output.decode("utf-8").strip()
     if branch != project_branch:
         msg = "<%s> | Current branch is not `%s`: %s"
-        raise RuntimeError(msg, "Changelog Generator", project_branch, changelog)
+        raise RuntimeError(msg, "Changelog Generator", project_branch, branch)
 
     # Verify that there are new commits.
     output = subprocess.check_output(["git", "log"])
@@ -66,10 +81,10 @@ def gitHub_commit() -> None:
         raise RuntimeError(msg, last_commit, new_commit)
 
     # Format the git log data into a dictionary for Changelog.
-    output = subprocess.check_output(["git", "log", '--format="%B"', last_commit + "..HEAD"])
+    output = subprocess.check_output(["git", "log", "--format=%B", last_commit + "..HEAD"])
     files: dict[str, list[str]] = {}
     cur_data = output.decode("utf-8")
-    cur_data = cur_data.strip().strip('"')
+    cur_data = cur_data.strip()
     cur_data = cur_data.split("\n")
     file_name = None
     for entry in cur_data:
@@ -80,11 +95,10 @@ def gitHub_commit() -> None:
             # This should skip our auto generated changelog commit from Github Actions.
             continue
 
-        if entry.startswith('"'):
-            _entry = entry.strip('"')
-
-        elif entry.startswith("#"):
-            file_name = entry[1:].strip()
+        if entry.startswith("#"):
+            # One `#` deeper than the commit line, so `# file.py` sits under the version and `## Sub` nests below it.
+            header_depth: int = len(entry) - len(entry.lstrip("#")) + 1
+            file_name = "#" * header_depth + " " + entry.lstrip("#").strip()
             if file_name not in files:
                 files[file_name] = []
 
@@ -92,7 +106,7 @@ def gitHub_commit() -> None:
             if entry.startswith("--"):
                 _entry = "\t-" + entry[2:]
             if file_name is None:
-                file_name = "Overall"
+                file_name = "## Overall"
                 files[file_name] = []
             files[file_name].append(_entry)
 
@@ -108,10 +122,10 @@ def gitHub_initial_commit() -> None:
         raise RuntimeError(msg, last_commit, new_commit)
 
     # Format the git log data into a dictionary for Changelog.
-    output = subprocess.check_output(["git", "log", '--format="%B"'])
+    output = subprocess.check_output(["git", "log", "--format=%B"])
     headers: dict[str, list[str]] = {}
     cur_data = output.decode("utf-8")
-    cur_data = cur_data.strip().strip('"')
+    cur_data = cur_data.strip()
     cur_data = cur_data.split("\n")
     header = None
     for entry in cur_data:
@@ -122,11 +136,10 @@ def gitHub_initial_commit() -> None:
             # This should skip our auto generated changelog commit from Github Actions.
             continue
 
-        if entry.startswith('"'):
-            _entry = entry.strip('"')
-
-        elif entry.startswith("#"):
-            header = entry[1:].strip()
+        if entry.startswith("#"):
+            # One `#` deeper than the commit line, so `# file.py` sits under the version and `## Sub` nests below it.
+            header_depth: int = len(entry) - len(entry.lstrip("#")) + 1
+            header = "#" * header_depth + " " + entry.lstrip("#").strip()
             if header not in headers:
                 headers[header] = []
 
@@ -134,7 +147,7 @@ def gitHub_initial_commit() -> None:
             if entry.startswith("--"):
                 _entry = "\t-" + entry[2:]
             if header is None:
-                header = "Overall"
+                header = "## Overall"
                 headers[header] = []
             headers[header].append(_entry)
 
@@ -146,7 +159,7 @@ def update_changelog(version: str, new_commit: str, files: dict[str, list[str]])
     set_version = f"# Version - {version} - [{new_commit[:7]}]({repo_url}/commit/{new_commit})\n"
     data = set_version
     for file_name, file_changes in files.items():
-        data: str = data + "## " + file_name + "\n" + "\n".join(file_changes) + "\n\n"
+        data: str = data + file_name + "\n" + "\n".join(file_changes) + "\n\n"
 
     data = data + changelog_data
     with cl_file.open("r+", encoding="utf-8") as changelog:
