@@ -115,7 +115,7 @@ def parse_items(
                     )
             except IndexError:
                 continue
-    write_data_to_file(file_name=f"{world_or_dc.name}_results.md", data=results)
+    write_data_to_file(file_name=f"{world_or_dc.name}_results.md", data=results, path=LOCAL_DATA_PATH)
 
 
 if __name__ == "__main__":
