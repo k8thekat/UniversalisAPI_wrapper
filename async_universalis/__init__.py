@@ -23,7 +23,7 @@ from __future__ import annotations
 __title__ = "Universalis API wrapper"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "6.0.2-dev"
+__version__ = "6.0.2.dev1"
 __credits__ = "Universalis and Square Enix"
 
 
@@ -35,10 +35,8 @@ from typing import TYPE_CHECKING, Any, Literal, NamedTuple, Optional, Self, Unio
 
 import aiohttp
 
-from async_universalis._enums import Language
-
-from ._enums import *
-from .errors import UniversalisError
+from async_universalis._enums import *
+from async_universalis.errors import UniversalisError
 
 if TYPE_CHECKING:
     import types
@@ -60,7 +58,7 @@ class VersionInfo(NamedTuple):
     release_level: Literal["release", "development"]
 
 
-version_info: VersionInfo = VersionInfo(major=6, minor=0, revision=0, release_level="development")
+version_info: VersionInfo = VersionInfo(major=6, minor=0, revision=2, release_level="development")
 
 
 __all__ = (
@@ -288,7 +286,7 @@ class UniversalisAPI:
                 return data
         # Not sure what could be raised with a JSON loads outside of a "TypeError", this will stay for now.
         except Exception as e:  # noqa: BLE001
-            LOGGER.error("%s.%s> | Encountered an error. | Error: %s", __class__.__name__, "get_update_items", e)  # noqa: TRY400
+            LOGGER.error("%s.%s> | Encountered an error. | Error: %s", __class__.__name__, "get_update_items", e)
             return None
 
         return None
@@ -496,7 +494,6 @@ class UniversalisAPI:
         if isinstance(item, int):
             item = str(item)
 
-
         quality = 1 if item_quality == "HQ" else 0
 
         api_url: str = f"{self.base_api_url}/{world_or_dc.name}/{item}?listings={num_listings}&entries={num_history_entries}&hq={quality}"
@@ -689,9 +686,6 @@ class UniversalisAPI:
         if isinstance(item, int):
             item = str(item)
 
-        if world_or_dc is None:
-            world_or_dc = self.default_datacenter
-
         api_url: str = (
             f"{self.base_api_url}/history/{world_or_dc.name}/{item}?entriesToReturn={num_listings}"
             f"&statsWithin={history}&minSalePrice={min_price}&maxSalePrice={max_price}"
@@ -775,9 +769,6 @@ class UniversalisAPI:
                 query.append(str(entry))
             else:
                 query.append(entry)
-
-        if world_or_dc is None:
-            world_or_dc = self.default_datacenter
 
         # If we are given a single entry in our list; use the `get_history_data` instead.
         # We could modify the `join` statement below; but this is far easier and provides the same results.
@@ -1207,7 +1198,7 @@ class CurrentData(GenericData):
 
             else:
                 setattr(self, key, value)
-        self.name = self._universalis._get_item(self.item_id)  # type: ignore[reportPrivateUsage] # noqa: SLF001
+        self.name = self._universalis._get_item(self.item_id)  # type: ignore[reportPrivateUsage]
 
     @property
     def listings(self) -> list[CurrentDataEntries]:
@@ -1216,9 +1207,9 @@ class CurrentData(GenericData):
 
     @listings.setter
     def listings(self, value: list[CurrentListing]) -> None:
-        self._listings: list[CurrentDataEntries] = sorted([
-            CurrentDataEntries(data=entry, world_name=self.world_name, dc_name=self.dc_name) for entry in value
-        ])
+        self._listings: list[CurrentDataEntries] = sorted(
+            [CurrentDataEntries(data=entry, world_name=self.world_name, dc_name=self.dc_name) for entry in value]
+        )
 
     @property
     def recent_history(self) -> list[HistoryDataEntries]:
@@ -1227,9 +1218,9 @@ class CurrentData(GenericData):
 
     @recent_history.setter
     def recent_history(self, value: list[HistoryEntries]) -> None:
-        self._recent_history: list[HistoryDataEntries] = sorted([
-            HistoryDataEntries(data=entry, world_name=self.world_name, dc_name=self.dc_name) for entry in value
-        ])
+        self._recent_history: list[HistoryDataEntries] = sorted(
+            [HistoryDataEntries(data=entry, world_name=self.world_name, dc_name=self.dc_name) for entry in value]
+        )
 
 
 class CurrentDataEntries(Generic):
@@ -1501,7 +1492,7 @@ class HistoryData(GenericData):
             #     setattr(self, key, f"{round(value):,d}")
             else:
                 setattr(self, key, value)
-        self.name = self._universalis._get_item(self.item_id)  # type: ignore[reportPrivateUsage] # noqa: SLF001
+        self.name = self._universalis._get_item(self.item_id)  # type: ignore[reportPrivateUsage]
 
     @property
     def entries(self) -> list[HistoryDataEntries]:

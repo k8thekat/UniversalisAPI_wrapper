@@ -137,5 +137,5 @@ dmypy.json
 cache/
 
 # Project specific
-*logs
-*local_data/
+.logs/
+.local_data/

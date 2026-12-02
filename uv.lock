@@ -75,6 +75,24 @@ wheels = [
 ]
 
 [[package]]
+name = "async-universalis"
+source = { editable = "." }
+dependencies = [
+    { name = "aiohttp" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "neko-devkit" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "aiohttp", specifier = ">=3.12.13" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "neko-devkit", git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.4.0" }]
+
+[[package]]
 name = "attrs"
 version = "25.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -210,6 +228,11 @@ wheels = [
 ]
 
 [[package]]
+name = "neko-devkit"
+version = "0.4.0"
+source = { git = "ssh://git@github.com/k8thekat/neko_devkit.git?rev=v0.4.0#f7599e2726e21514470a93c111c6be81e5d1f879" }
+
+[[package]]
 name = "propcache"
 version = "0.3.2"
 source = { registry = "https://pypi.org/simple" }
@@ -265,16 +288,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/a4/ff/47f08595e3d9b5e149c150f88d9714574f1a7cbd89fe2817158a952674bf/propcache-0.3.2-cp313-cp313t-win_amd64.whl", hash = "sha256:9704bedf6e7cbe3c65eca4379a9b53ee6a83749f047808cbb5044d40d7d72198", size = 44857, upload-time = "2025-06-09T22:55:39.687Z" },
     { url = "https://files.pythonhosted.org/packages/cc/35/cc0aaecf278bb4575b8555f2b137de5ab821595ddae9da9d3cd1da4072c7/propcache-0.3.2-py3-none-any.whl", hash = "sha256:98f1ec44fb675f5052cccc8e609c46ed23a35a1cfd18545ad4e29002d858a43f", size = 12663, upload-time = "2025-06-09T22:56:04.484Z" },
 ]
-
-[[package]]
-name = "universalis"
-source = { editable = "." }
-dependencies = [
-    { name = "aiohttp" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "aiohttp", specifier = ">=3.12.13" }]
 
 [[package]]
 name = "yarl"

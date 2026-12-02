@@ -47,14 +47,29 @@ ignore = [
     "PLR",
     "RUF001",
     "RUF002", # The character U+2013 "–" could be confused with the ASCII character U+002d "-", which is more common in source code.
+    "RUF003", # The character U+2013 "–" could be confused with the ASCII character U+002d "-", which is more common in source code, this is for "COMMENTS"
     "RUF009",
     "RUF052", # for filtering "local dummy variable is accessed" eg. - vars using `_`
     "SIM105",
+    "SLF001", # private function/attribute usage outside of the class it was defined.
+    "TD002", # Ignore TODO's not having a link/url to an issue.
     "TD003", # Ignore TODO's not having a link/url to an issue.
+    "TRY400", # Ingoring forced `logging.exception` statement's when using try/except.
+    "T201", # Ignore print statements.
     "UP007",
     "UP034",
     "UP038",
     "UP045", # Type var `Optional[X]` vs `X | None`
+    "ASYNC240", # Because Umbra said "f anyio~"
+    "C901", # Too complex functions.
+    "FBT001", # Ignore "bool" type arguments and limited functionality statement.
+    "FBT002", # Ignore "bool" type arguments and limited functionality statement.
+    "COM812", # The formatter manages trailing commas; this rule fights it (ruff's advice).
+]
+
+[tool.ruff.lint.per-file-ignores]
+"local.py" = [
+    "D103", # A local dev file, its test functions don't need docstrings.
 ]
 
 [tool.ruff.lint.isort]
@@ -74,7 +89,7 @@ venvPath = "."
 venv = ".venv"
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
-exclude = ["logs/**", "**/.venv/**", "**/.vscode-server/", "/usr/*"]
+exclude = [".logs/**", "**/.venv/**", "**/.vscode-server/", "/usr/*", "**/node_modules", "**/__pycache__", "**/.*"]
 include = ["async_universalis"]
 useLibraryCodeForTypes = true
 reportIncompatibleMethodOverride = false
@@ -86,6 +101,14 @@ include-package-data = true
 [tool.setuptools.dynamic]
 version = { attr = "async_universalis.__version__" }
 
+[tool.uv.sources]
+neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.4.0" }
+
 [build-system]
 requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "neko-devkit",
+]
