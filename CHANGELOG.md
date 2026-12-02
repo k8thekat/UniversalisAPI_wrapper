@@ -1,3 +1,89 @@
+# Version - 6.0.2.dev1 - [19cb936](https://github.com/k8thekat/UniversalisAPI_wrapper/commit/19cb936)
+## Dev tooling moved to neko_devkit
+- *Claude AI-Assisted*
+- Bumped the version to `6.0.2.dev1`.
+
+### local.py
+- Removed the copied `Local`, `SQLHandler`, `LogHandler` and `Launcher` classes and the JSON dump TypedDicts.
+	- Added imports of `Launcher`, `build_parser`, `run_launcher` and `write_data_to_file` from neko_devkit in their place.
+- Updated `LOCAL_DATA_PATH` and `RESPONSE_PATH` to resolve from the working directory.
+- Moved local data to `.local_data`.
+- Fixed the error log in `marketboard_parse()`, it was missing the argument for its second placeholder.
+- Updated `marketboard_parse()` to write `to_json()` instead of the private `_raw`.
+
+### async_universalis/__init__.py
+- Removed two `world_or_dc is None` checks that could never run.
+	- `world_or_dc` defaults to `DEFAULT_DATACENTER` in each signature.
+- Updated the package imports to the absolute form.
+- Removed three `noqa` comments for rules the project now ignores.
+- Reformatted with ruff.
+
+### pyproject.toml
+- Added the `neko-devkit` dev dependency, sourced from git at `v0.4.0`.
+- Added `RUF003`, `SLF001`, `TD002`, `TRY400`, `T201`, `ASYNC240`, `C901`, `FBT001`, `FBT002` and `COM812` to the ignored rules.
+- Added a ruff per-file ignore for `local.py` (`D103`).
+- Updated the pyright exclude to `.logs/**`, `node_modules`, `__pycache__` and dot folders.
+
+### uv.lock
+- Added `neko-devkit` 0.4.0.
+
+### .gitignore
+- Updated the project folders to take a `.` prefix.
+	- `*logs` and `*local_data/` became `.logs/` and `.local_data/`.
+
+### .vscode/tasks.json
+- Added the docstring tasks from Python_Template, which run `neko-docstring-attrs` and `neko-docstring-check`.
+
+### .vscode/settings.json
+- Added `python.analysis.supportRestructuredText`.
+
+### numpy_templates/numpy.mustache
+- Fixed the parameter lines to read `name : type`, with the space before the colon that numpydoc uses.
+
+### NOTES.md
+- Added the version bump checklist.
+- Updated the commit message example to the current format.
+
+### .github/workflows/changelog.yml
+- Moved the neko_devkit pin to v0.4.0.
+
+## License metadata
+- *Claude AI-Assisted*
+
+### pyproject.toml
+- Updated `license` to the SPDX string `GPL-3.0-or-later`.
+	- setuptools drops the table form on 2027-02-18.
+- Added `license-files`.
+- Removed the license classifier.
+- Raised the `setuptools` minimum to `77.0`.
+
+## neko_devkit pin
+- *Claude AI-Assisted*
+
+### .github/workflows/changelog.yml
+- Moved the neko_devkit pin to v0.3.1.
+	- It writes the subject line as the theme for a commit with no theme line.
+
+## neko_devkit changelog
+- *Claude AI-Assisted*
+
+### .github/workflows/changelog.yml
+- Replaced with the neko_devkit workflow, pinned to v0.2.0.
+
+### .github/scripts/gen_changelog.py
+- Removed, `neko-changelog` replaces it.
+
+## Changelog generator fixes
+
+
+### .github/scripts/gen_changelog.py *w/Claude
+- Version lookup searches for the first `# Version -` header instead of assuming line 0, and accepts the older `## Version -`.
+- Fixed the first line of every commit being dropped; `git log` was passed `'--format="%B"'`, and without a shell the quotes are literal.
+	- Theme headers were lost and a `$` first line was never skipped once a release spanned more than one commit.
+- Headers are one `#` deeper than the commit line and always spaced, so `# file.py` becomes `## file.py` and `## Sub` nests as `### Sub`.
+- Branch check uses `git branch --show-current` instead of the first line of `git branch`, which is alphabetical.
+- The branch error message reported the closed `changelog` file instead of the branch.
+
 # Version - 6.0.2-dev - [857a9e5](https://github.com/k8thekat/UniversalisAPI_wrapper/commit/857a9e5)
 ## General function parameter update (defaults)
 - Changed all `world_or_dc` function parameters to no longer default to `None` and now use `DEFAULT_DATACENTER`.
