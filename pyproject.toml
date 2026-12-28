@@ -102,7 +102,7 @@ include-package-data = true
 version = { attr = "async_universalis.__version__" }
 
 [tool.uv.sources]
-neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.4.0" }
+neko-devkit = { git = "ssh://git@github.com/k8thekat/neko_devkit.git", rev = "v0.5.0" }
 
 [build-system]
 requires = ["setuptools>=77.0"]
