@@ -864,7 +864,9 @@ class UniversalisAPI:
 
         api_url = f"{self.base_api_url}/aggregated/{world_dc_region.name}/{','.join(query)}"
         res: AggregatedResponse | Any = await self._request(url=api_url, **request_params)
-        if "result" not in res:
+        # if "result" not in res:
+        # The API's key is "results", so the old check raised on every reply.
+        if "results" not in res:
             raise KeyError
         return res
 

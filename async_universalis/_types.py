@@ -150,7 +150,8 @@ class MultiPartData(TypedDict):
 
 class AggregatedResponse(TypedDict):
     results: list[AggregatedWorld]
-    failItems: list[int]
+    # failItems: list[int]
+    failedItems: list[int]
 
 
 class AggregatedWorld(TypedDict):
