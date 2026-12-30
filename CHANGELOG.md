@@ -1,3 +1,51 @@
+# Version - 6.0.2.dev2 - [c6a0d76](https://github.com/k8thekat/UniversalisAPI_wrapper/commit/c6a0d76)
+- *Claude AI-Assisted*
+
+## Release notes
+- `get_aggregated_data()` returns the data again, it raised `KeyError` on every reply.
+- `AggregatedResponse` names the failed items `failedItems`, as the API does.
+
+## Version 6.0.2.dev2
+
+### async_universalis/__init__.py
+- Bumped the version to `6.0.2.dev2`.
+
+## Aggregated data fix
+
+### async_universalis/__init__.py
+- Fixed `get_aggregated_data()` raising `KeyError` on every reply.
+	- It checked for `"result"`, the API's key is `"results"`.
+
+### async_universalis/_types.py
+- Renamed `AggregatedResponse.failItems` to `failedItems`.
+
+### TODO.md
+- Removed the fixed bug.
+
+## Two recorded bugs
+
+### TODO.md
+- Added a "Bugs" section.
+	- `get_aggregated_data()` always raises `KeyError`.
+	- HQ and NQ can't be fetched together.
+
+## neko_devkit 0.5.0
+
+### pyproject.toml
+- Moved the neko_devkit pin to v0.5.0.
+
+### uv.lock
+- Updated neko_devkit to v0.5.0.
+
+### .github/workflows/changelog.yml
+- Moved the neko_devkit pin to v0.5.0.
+
+## Results file location
+
+### local.py
+- Updated `parse_items()` to write its results file into `.local_data`.
+	- It wrote `<name>_results.md` into the repo root before.
+
 # Version - 6.0.2.dev1 - [19cb936](https://github.com/k8thekat/UniversalisAPI_wrapper/commit/19cb936)
 ## Dev tooling moved to neko_devkit
 - *Claude AI-Assisted*
