@@ -23,7 +23,7 @@ from __future__ import annotations
 __title__ = "Universalis API wrapper"
 __author__ = "k8thekat"
 __license__ = "GNU"
-__version__ = "6.0.2.dev1"
+__version__ = "6.0.2.dev2"
 __credits__ = "Universalis and Square Enix"
 
 
